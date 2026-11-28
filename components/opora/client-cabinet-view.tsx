@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { UserPassProfile, UserBooking } from "@/data/opora";
 import { Calendar, Snowflake, XCircle, CheckCircle } from "lucide-react";
+import { HoldToConfirmButton } from "@/components/visual/hold-to-confirm-button";
 
 interface ClientCabinetViewProps {
   profile: UserPassProfile;
@@ -128,19 +129,13 @@ export function ClientCabinetView({
             </div>
 
             <div className="p-3 rounded-xl bg-secondary/50 border border-border col-span-2 sm:col-span-1 flex flex-col justify-between">
-              <span className="text-muted-foreground block text-[11px]">Действие:</span>
-              <button
-                type="button"
-                onClick={onToggleFreeze}
-                className={`mt-2 rounded-lg py-2 px-3 text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${
-                  profile.isFrozen
-                    ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                    : "bg-blue-600 text-white hover:bg-blue-700"
-                }`}
-              >
-                <Snowflake className="h-3.5 w-3.5" />
-                <span>{profile.isFrozen ? "Разморозить" : "Заморозить"}</span>
-              </button>
+              <span className="text-muted-foreground block text-[11px]">Заморозка (Hold):</span>
+              <HoldToConfirmButton
+                onCommit={onToggleFreeze}
+                label={profile.isFrozen ? "Удерживайте: Разморозить" : "Удерживайте: Заморозить"}
+                confirmLabel="Статус изменен"
+                className="mt-2 w-full"
+              />
             </div>
           </div>
         </div>

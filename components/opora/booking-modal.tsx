@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { TrainingSession } from "@/data/opora";
 import { X, CheckCircle2, ShieldCheck } from "lucide-react";
+import { SlideToBook } from "@/components/visual/slide-to-book";
 
 interface BookingModalProps {
   session: TrainingSession | null;
@@ -171,13 +172,14 @@ export function BookingModal({
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleQuickOneClick}
-                  className="w-full rounded-xl bg-sage-700 py-3 text-xs font-semibold text-white hover:bg-sage-800 shadow-sm transition-all"
-                >
-                  Записаться в один клик
-                </button>
+                <div className="pt-2">
+                  <SlideToBook
+                    onConfirm={handleQuickOneClick}
+                    label="Сдвиньте для подтверждения в 1 клик"
+                    confirmingLabel="Бронирование места..."
+                    doneLabel="Запись подтверждена!"
+                  />
+                </div>
               </div>
             ) : (
               /* Mode 2: Quick Form with SMS Code Confirmation */

@@ -3,6 +3,7 @@
 import React from "react";
 import { PASS_PRICING, PassPricing } from "@/data/opora";
 import { Check } from "lucide-react";
+import { StudioSpotlightCard } from "@/components/visual/studio-spotlight-card";
 
 interface PricesViewProps {
   onBuyPass: (pass: PassPricing) => void;
@@ -29,12 +30,10 @@ export function PricesView({ onBuyPass }: PricesViewProps) {
       {/* Pricing Cards Grid */}
       <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {PASS_PRICING.map((pass) => (
-          <div
+          <StudioSpotlightCard
             key={pass.id}
-            className={`rounded-2xl border p-6 flex flex-col justify-between space-y-6 transition-all ${
-              pass.popular
-                ? "border-sage-600 bg-card shadow-md relative"
-                : "border-border bg-card shadow-xs hover:border-border"
+            className={`flex flex-col justify-between space-y-6 ${
+              pass.popular ? "border-sage-600 shadow-md ring-1 ring-sage-600/30" : ""
             }`}
           >
             {/* Top popular badge */}
@@ -103,7 +102,7 @@ export function PricesView({ onBuyPass }: PricesViewProps) {
                 Купить абонемент
               </button>
             </div>
-          </div>
+          </StudioSpotlightCard>
         ))}
       </div>
 

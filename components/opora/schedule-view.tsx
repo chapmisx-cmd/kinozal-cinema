@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { TrainingSession } from "@/data/opora";
 import { SlidersHorizontal, RotateCcw, X } from "lucide-react";
+import { SpringSegmentedControl } from "@/components/visual/spring-segmented-control";
 
 interface ScheduleViewProps {
   sessions: TrainingSession[];
@@ -140,39 +141,21 @@ export function ScheduleView({
         {/* Row 1: Days pills */}
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-muted-foreground font-medium uppercase text-[11px] mr-2">День:</span>
-          {dayOptions.map((d) => (
-            <button
-              key={d.value}
-              type="button"
-              onClick={() => setSelectedDay(d.value)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
-                selectedDay === d.value
-                  ? "bg-sage-700 text-white shadow-xs"
-                  : "bg-secondary text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {d.label}
-            </button>
-          ))}
+          <SpringSegmentedControl
+            options={dayOptions}
+            value={selectedDay}
+            onChange={(val) => setSelectedDay(val)}
+          />
         </div>
 
         {/* Row 2: Direction pills */}
         <div className="flex items-center gap-2 flex-wrap border-t border-border/60 pt-3">
           <span className="text-muted-foreground font-medium uppercase text-[11px] mr-2">Стиль:</span>
-          {directionOptions.map((dir) => (
-            <button
-              key={dir.value}
-              type="button"
-              onClick={() => setSelectedDirection(dir.value)}
-              className={`px-3 py-1.5 rounded-lg font-medium transition-all ${
-                selectedDirection === dir.value
-                  ? "bg-sage-700 text-white shadow-xs"
-                  : "bg-secondary text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {dir.label}
-            </button>
-          ))}
+          <SpringSegmentedControl
+            options={directionOptions}
+            value={selectedDirection}
+            onChange={(val) => setSelectedDirection(val)}
+          />
         </div>
 
         {/* Row 3: Trainer, Level, Time of Day */}
