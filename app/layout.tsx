@@ -1,11 +1,41 @@
 import type { Metadata } from "next";
-import { ThemeProvider } from "next-themes";
+import { Cormorant_Garamond, Montserrat, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-serif",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin", "cyrillic"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Студия тренировок «Опора» | Групповые занятия на два зала",
+  title: "«Кинозал» — Микро-кинотеатр и киноклуб в особняке 1894 года",
   description:
-    "Студия групповых и персональных тренировок на Полянке: Светлый зал (йога, пилатес, стретчинг, барре) и Силовой зал (HIIT, TRX, сила). До 6-8 человек в группе, без пафоса и без звонков менеджеров.",
+    "1 зал на 40 бархатных мест, плёночный проектор Kinoton FP30D (35 мм), кураторские показы, ежемесячный «Скрытый сеанс» и киноклуб после каждого фильма в Кривоколенном переулке.",
+  keywords: [
+    "кинотеатр 35мм",
+    "киноклуб москва",
+    "скрытый сеанс",
+    "микро-кинотеатр",
+    "кинозал особняк",
+    "авторское кино",
+    "пленочный показ",
+  ],
 };
 
 export default function RootLayout({
@@ -14,16 +44,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" suppressHydrationWarning>
-      <body className="bg-background text-foreground font-sans antialiased min-h-screen flex flex-col selection:bg-sage-500/20 selection:text-sage-900">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
+    <html lang="ru" className="dark scroll-smooth">
+      <body
+        className={`${cormorant.variable} ${montserrat.variable} ${jetbrainsMono.variable} font-sans bg-cinema-black text-cinema-cream antialiased selection:bg-cinema-wine selection:text-cinema-cream`}
+      >
+        {children}
       </body>
     </html>
   );

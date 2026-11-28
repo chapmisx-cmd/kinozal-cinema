@@ -4,64 +4,36 @@
 
 @layer base {
   :root {
-    /* Warm White & Graphite with Sage accents */
-    --background: 40 25% 98%;      /* #faf8f5 Warm Cream White */
-    --foreground: 220 15% 15%;     /* #212529 Deep Graphite */
+    /* Cinema Dark theme is default and primary for Kinozal */
+    --background: 224 14% 6%;       /* #0d0e11 Dark Graphite */
+    --foreground: 40 25% 94%;       /* #f4efe6 Film Cream */
 
-    --card: 0 0% 100%;             /* Pure clean card */
-    --card-foreground: 220 15% 15%;
+    --card: 224 15% 10%;           /* #14161b Cinema Card */
+    --card-foreground: 40 25% 94%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 15% 15%;
+    --popover: 224 15% 10%;
+    --popover-foreground: 40 25% 94%;
 
-    --primary: 120 15% 32%;        /* #455d45 Deep Sage Green */
-    --primary-foreground: 40 30% 98%;
+    --primary: 46 65% 52%;         /* #d4af37 Muted Cinema Gold */
+    --primary-foreground: 224 14% 6%;
 
-    --secondary: 40 18% 93%;       /* Soft warm grey-cream */
-    --secondary-foreground: 220 15% 20%;
+    --secondary: 224 14% 14%;      /* #1c1f26 Surface */
+    --secondary-foreground: 40 25% 94%;
 
-    --muted: 40 12% 91%;
-    --muted-foreground: 220 10% 46%;
+    --muted: 224 12% 16%;
+    --muted-foreground: 40 10% 65%; /* Soft cream-gray */
 
-    --accent: 18 64% 52%;          /* #d9784e Terracotta */
-    --accent-foreground: 0 0% 100%;
+    --accent: 353 64% 33%;         /* #8b1e2a Deep Wine Red */
+    --accent-foreground: 40 25% 96%;
 
-    --destructive: 0 70% 50%;
+    --destructive: 353 64% 45%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 40 15% 88%;
-    --input: 40 15% 88%;
-    --ring: 120 15% 32%;
+    --border: 224 15% 18%;         /* #242831 Subtle Film Border */
+    --input: 224 15% 18%;
+    --ring: 46 65% 52%;
 
-    --radius: 0.625rem;
-  }
-
-  .dark {
-    /* Optional sleek dark graphite theme */
-    --background: 220 15% 11%;     /* #17191d */
-    --foreground: 40 20% 95%;      /* #f6f4f0 */
-
-    --card: 220 15% 15%;          /* #202328 */
-    --card-foreground: 40 20% 95%;
-
-    --popover: 220 15% 15%;
-    --popover-foreground: 40 20% 95%;
-
-    --primary: 120 20% 52%;        /* #668866 */
-    --primary-foreground: 220 15% 10%;
-
-    --secondary: 220 12% 20%;
-    --secondary-foreground: 40 20% 95%;
-
-    --muted: 220 12% 22%;
-    --muted-foreground: 220 10% 65%;
-
-    --accent: 18 68% 58%;
-    --accent-foreground: 0 0% 100%;
-
-    --border: 220 12% 24%;
-    --input: 220 12% 24%;
-    --ring: 120 20% 52%;
+    --radius: 0.5rem;
   }
 }
 
@@ -75,18 +47,18 @@
   }
 }
 
-/* Custom scrollbar for mobile / desktop */
+/* Custom scrollbar for film program */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0d0e11;
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--border));
+  background: #2a2e39;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground));
+  background: #b39023;
 }

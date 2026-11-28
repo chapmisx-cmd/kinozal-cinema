@@ -3,8 +3,9 @@
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 
-interface HoldToConfirmButtonProps {
-  onCommit: () => void;
+export interface HoldToConfirmButtonProps {
+  onCommit?: () => void;
+  onConfirmed?: () => void;
   holdDurationMs?: number;
   label?: string;
   confirmLabel?: string;
@@ -13,11 +14,13 @@ interface HoldToConfirmButtonProps {
 
 export function HoldToConfirmButton({
   onCommit,
+  onConfirmed,
   holdDurationMs = 1200,
-  label = "Удерживайте для заморозки абонемента",
-  confirmLabel = "Заморозка активирована",
+  label = "Удерживайте для подтверждения",
+  confirmLabel = "Подтверждено",
   className,
 }: HoldToConfirmButtonProps) {
+  const handleAction = onConfirmed || onCommit || (() => {});
   const [progress, setProgress] = useState(0);
   const [isHolding, setIsHolding] = useState(false);
   const timerRef = React.useRef<NodeJS.Timeout | null>(null);
@@ -35,7 +38,7 @@ export function HoldToConfirmButton({
       if (p >= 1) {
         clearInterval(timerRef.current!);
         setIsHolding(false);
-        onCommit();
+        handleAction();
         setTimeout(() => setProgress(0), 1000);
       }
     }, 20);

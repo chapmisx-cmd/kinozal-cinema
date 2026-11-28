@@ -1,265 +1,152 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { OporaHeader } from "@/components/opora/opora-header";
-import { HeroSection } from "@/components/opora/hero-section";
-import { ScheduleView } from "@/components/opora/schedule-view";
-import { TrainersView } from "@/components/opora/trainers-view";
-import { PricesView } from "@/components/opora/prices-view";
-import { ClientCabinetView } from "@/components/opora/client-cabinet-view";
-import { BlogView } from "@/components/opora/blog-view";
-import { OporaFooter } from "@/components/opora/opora-footer";
-import { SessionDetailsModal } from "@/components/opora/session-details-modal";
-import { BookingModal } from "@/components/opora/booking-modal";
-import { AdminCmsModal } from "@/components/opora/admin-cms-modal";
-import { GlobalSearchModal } from "@/components/opora/global-search-modal";
+import React, { useState } from "react";
+import { KinozalHeader, KinozalTab } from "@/components/kinozal/kinozal-header";
+import { HeroSection } from "@/components/kinozal/hero-section";
+import { ProgramView } from "@/components/kinozal/program-view";
+import { SecretScreeningView } from "@/components/kinozal/secret-screening-view";
+import { ClubView } from "@/components/kinozal/club-view";
+import { VenueView } from "@/components/kinozal/venue-view";
+import { PassesView } from "@/components/kinozal/passes-view";
+import { CabinetView } from "@/components/kinozal/cabinet-view";
+import { BlogView } from "@/components/kinozal/blog-view";
+import { KinozalFooter } from "@/components/kinozal/kinozal-footer";
+import { FilmModal } from "@/components/kinozal/film-modal";
+import { BookingModal } from "@/components/kinozal/booking-modal";
+import { GlobalSearchModal } from "@/components/kinozal/global-search-modal";
+import { FilmItem, TicketPass, FILMS_DATABASE } from "@/data/kinozal";
 
-import {
-  INITIAL_SESSIONS,
-  TRAINERS,
-  INITIAL_USER_PROFILE,
-  INITIAL_USER_BOOKINGS,
-  BLOG_ARTICLES,
-  TrainingSession,
-  UserBooking,
-} from "@/data/opora";
+interface BookingDetails {
+  filmTitle: string;
+  seatNumber: number | null;
+  rowNumber: number;
+  price: number;
+}
 
-export default function OporaAppPage() {
-  const [activeTab, setActiveTab] = useState<"main" | "schedule" | "trainers" | "prices" | "cabinet" | "blog">("main");
-  
-  // Data states
-  const [sessions, setSessions] = useState<TrainingSession[]>(INITIAL_SESSIONS);
-  const [userProfile, setUserProfile] = useState(INITIAL_USER_PROFILE);
-  const [userBookings, setUserBookings] = useState<UserBooking[]>(INITIAL_USER_BOOKINGS);
-
-  // Filter pass-through from trainer card to schedule
-  const [trainerScheduleFilter, setTrainerScheduleFilter] = useState<string | null>(null);
-
-  // Modals
-  const [selectedSessionForDetails, setSelectedSessionForDetails] = useState<TrainingSession | null>(null);
-  const [selectedSessionForBooking, setSelectedSessionForBooking] = useState<TrainingSession | null>(null);
-  const [isAdminOpen, setIsAdminOpen] = useState(false);
+export default function HomePage() {
+  const [activeTab, setActiveTab] = useState<KinozalTab>("hero");
+  const [selectedFilmForDetails, setSelectedFilmForDetails] = useState<FilmItem | null>(null);
+  const [selectedFilmForBooking, setSelectedFilmForBooking] = useState<FilmItem | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [bookingSuccessNotice, setBookingSuccessNotice] = useState<string | null>(null);
 
-  // Dark Mode state
-  const [darkMode, setDarkMode] = useState(false);
-
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [darkMode]);
-
-  // Actions
-  const handleConfirmBooking = (session: TrainingSession) => {
-    // 1. Decrement spots
-    setSessions((prev) =>
-      prev.map((s) => (s.id === session.id ? { ...s, spotsLeft: Math.max(0, s.spotsLeft - 1) } : s))
-    );
-
-    // 2. Add to user bookings
-    const newBooking: UserBooking = {
-      id: "bk-" + Date.now(),
-      sessionId: session.id,
-      sessionTitle: session.title,
-      dateStr: session.dateStr,
-      timeStart: session.timeStart,
-      room: session.room,
-      trainerName: session.trainer.name,
-      status: "active",
-      bookedAt: new Date().toLocaleString("ru-RU"),
-      canCancelUntil: `${session.dateStr} 3 ч. до старта`,
-      pricePaidRub: userProfile.remainingSessions > 0 ? 0 : session.priceSingleRub,
-    };
-    setUserBookings((prev) => [newBooking, ...prev]);
-
-    // 3. Decrement user pass if available
-    if (userProfile.remainingSessions > 0) {
-      setUserProfile((prev) => ({
-        ...prev,
-        remainingSessions: Math.max(0, prev.remainingSessions - 1),
-      }));
-    }
+  const handleOpenFilmDetails = (film: FilmItem) => {
+    setSelectedFilmForDetails(film);
   };
 
-  const handleCancelBooking = (bookingId: string) => {
-    setUserBookings((prev) =>
-      prev.map((b) => (b.id === bookingId ? { ...b, status: "cancelled" } : b))
-    );
-    // Return session to pass
-    setUserProfile((prev) => ({
-      ...prev,
-      remainingSessions: prev.remainingSessions + 1,
-    }));
+  const handleStartBooking = (film: FilmItem) => {
+    setSelectedFilmForBooking(film);
   };
 
-  const handleToggleFreeze = () => {
-    setUserProfile((prev) => ({
-      ...prev,
-      isFrozen: !prev.isFrozen,
-    }));
+  const handleBookingSuccess = (details: BookingDetails) => {
+    setBookingSuccessNotice(`Место успешно забронировано: Ряд ${details.rowNumber}, Кресло ${details.seatNumber}. Билет сохранен в личном кабинете.`);
+    setTimeout(() => {
+      setBookingSuccessNotice(null);
+    }, 6000);
   };
 
-  const handleUpdatePhone = (newPhone: string) => {
-    setUserProfile((prev) => ({
-      ...prev,
-      userPhone: newPhone,
-    }));
-  };
-
-  // Admin CMS handlers
-  const handleToggleCancelSession = (sessionId: string) => {
-    setSessions((prev) =>
-      prev.map((s) => (s.id === sessionId ? { ...s, isCancelled: !s.isCancelled } : s))
-    );
-  };
-
-  const handleUpdateSpots = (sessionId: string, newSpots: number) => {
-    setSessions((prev) =>
-      prev.map((s) => (s.id === sessionId ? { ...s, spotsLeft: newSpots } : s))
-    );
-  };
-
-  const handleCreateSession = (newSession: TrainingSession) => {
-    setSessions((prev) => [newSession, ...prev]);
-  };
-
-  const handleFilterScheduleByTrainer = (trainerId: string) => {
-    setTrainerScheduleFilter(trainerId);
-    setActiveTab("schedule");
+  const handleBuyPass = (pass: TicketPass) => {
+    setBookingSuccessNotice(`Абонемент «${pass.name}» успешно оформлен и добавлен в ваш личный кабинет.`);
+    setTimeout(() => {
+      setBookingSuccessNotice(null);
+    }, 6000);
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground transition-colors">
-      
-      {/* Header */}
-      <OporaHeader
+    <div className="min-h-screen bg-cinema-black text-cinema-cream flex flex-col font-sans selection:bg-cinema-wine selection:text-cinema-cream relative">
+      {/* Toast Notice for actions */}
+      {bookingSuccessNotice && (
+        <div className="fixed top-20 right-4 z-50 max-w-md p-4 rounded-xl bg-emerald-950 border border-emerald-500/50 text-emerald-200 text-xs font-mono shadow-2xl flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-4">
+          <span>{bookingSuccessNotice}</span>
+          <button
+            onClick={() => setBookingSuccessNotice(null)}
+            className="text-emerald-400 hover:text-white"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
+      {/* Global Header */}
+      <KinozalHeader
         activeTab={activeTab}
-        onSelectTab={(tab) => {
-          if (tab === "schedule") setTrainerScheduleFilter(null);
+        onTabChange={(tab) => {
           setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: "smooth" });
         }}
-        onOpenCabinet={() => setActiveTab("cabinet")}
-        onOpenAdmin={() => setIsAdminOpen(true)}
         onOpenSearch={() => setIsSearchOpen(true)}
-        darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode((prev) => !prev)}
-        userPhone={userProfile.userPhone}
       />
 
-      {/* Main View Area */}
-      <main className="flex-1 flex flex-col">
-        {activeTab === "main" && (
-          <>
-            <HeroSection
-              todaySessions={sessions}
-              onSelectSession={(s) => setSelectedSessionForDetails(s)}
-              onBookSession={(s) => setSelectedSessionForBooking(s)}
-              onGoToSchedule={() => setActiveTab("schedule")}
-              onGoToTrainers={() => setActiveTab("trainers")}
-              onGoToPrices={() => setActiveTab("prices")}
-            />
-            <ScheduleView
-              sessions={sessions}
-              onSelectSession={(s) => setSelectedSessionForDetails(s)}
-              onBookSession={(s) => setSelectedSessionForBooking(s)}
-              initialTrainerFilter={trainerScheduleFilter}
-            />
-            <TrainersView onFilterScheduleByTrainer={handleFilterScheduleByTrainer} />
-            <PricesView
-              onBuyPass={(p) => {
-                alert(`Оформление абонемента «${p.name}» на сумму ${p.priceRub.toLocaleString("ru-RU")} ₽. Оплата через СБП или картой без скрытых подписок.`);
-              }}
-            />
-            <BlogView />
-          </>
+      {/* Main Content Area */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+        {activeTab === "hero" && (
+          <HeroSection
+            onOpenSecret={() => setActiveTab("secret")}
+            onOpenSchedule={() => setActiveTab("schedule")}
+            onOpenFilm={handleOpenFilmDetails}
+            onBookFilm={handleStartBooking}
+          />
         )}
 
         {activeTab === "schedule" && (
-          <ScheduleView
-            sessions={sessions}
-            onSelectSession={(s) => setSelectedSessionForDetails(s)}
-            onBookSession={(s) => setSelectedSessionForBooking(s)}
-            initialTrainerFilter={trainerScheduleFilter}
+          <ProgramView
+            onOpenFilm={handleOpenFilmDetails}
+            onBookFilm={handleStartBooking}
           />
         )}
 
-        {activeTab === "trainers" && (
-          <TrainersView onFilterScheduleByTrainer={handleFilterScheduleByTrainer} />
-        )}
-
-        {activeTab === "prices" && (
-          <PricesView
-            onBuyPass={(p) => {
-              alert(`Оформление абонемента «${p.name}» на сумму ${p.priceRub.toLocaleString("ru-RU")} ₽. Оплата через СБП или картой без скрытых подписок.`);
+        {activeTab === "secret" && (
+          <SecretScreeningView
+            onBookSecret={() => {
+              // Convert secret screening to mock film item for booking
+              const secretAsFilm = FILMS_DATABASE[0]; // fallback template
+              handleStartBooking(secretAsFilm);
             }}
+            onOpenFilmModal={handleOpenFilmDetails}
           />
         )}
+
+        {activeTab === "club" && (
+          <ClubView
+            onOpenFilm={handleOpenFilmDetails}
+            onBookFilm={handleStartBooking}
+          />
+        )}
+
+        {activeTab === "venue" && <VenueView />}
+
+        {activeTab === "passes" && <PassesView onBuyPass={handleBuyPass} />}
 
         {activeTab === "cabinet" && (
-          <ClientCabinetView
-            profile={userProfile}
-            bookings={userBookings}
-            onCancelBooking={handleCancelBooking}
-            onToggleFreeze={handleToggleFreeze}
-            onUpdatePhone={handleUpdatePhone}
-            onGoToSchedule={() => setActiveTab("schedule")}
-          />
+          <CabinetView onBrowseProgram={() => setActiveTab("schedule")} />
         )}
 
         {activeTab === "blog" && <BlogView />}
       </main>
 
-      {/* Footer */}
-      <OporaFooter
-        onGoToSchedule={() => setActiveTab("schedule")}
-        onGoToTrainers={() => setActiveTab("trainers")}
-        onGoToPrices={() => setActiveTab("prices")}
-        onGoToBlog={() => setActiveTab("blog")}
-      />
+      {/* Global Footer */}
+      <KinozalFooter />
 
-      {/* MODALS */}
-      <SessionDetailsModal
-        session={selectedSessionForDetails}
-        isOpen={!!selectedSessionForDetails}
-        onClose={() => setSelectedSessionForDetails(null)}
-        onBookSession={(s) => setSelectedSessionForBooking(s)}
+      {/* Modals */}
+      <FilmModal
+        film={selectedFilmForDetails}
+        isOpen={!!selectedFilmForDetails}
+        onClose={() => setSelectedFilmForDetails(null)}
+        onBook={handleStartBooking}
       />
 
       <BookingModal
-        session={selectedSessionForBooking}
-        isOpen={!!selectedSessionForBooking}
-        onClose={() => setSelectedSessionForBooking(null)}
-        onConfirmBooking={handleConfirmBooking}
-        userPhone={userProfile.userPhone}
-        userName={userProfile.userName}
-        userPassRemaining={userProfile.remainingSessions}
-      />
-
-      <AdminCmsModal
-        isOpen={isAdminOpen}
-        onClose={() => setIsAdminOpen(false)}
-        sessions={sessions}
-        onToggleCancelSession={handleToggleCancelSession}
-        onUpdateSpots={handleUpdateSpots}
-        onCreateSession={handleCreateSession}
+        film={selectedFilmForBooking}
+        isOpen={!!selectedFilmForBooking}
+        onClose={() => setSelectedFilmForBooking(null)}
+        onSuccess={handleBookingSuccess}
       />
 
       <GlobalSearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
-        sessions={sessions}
-        trainers={TRAINERS}
-        articles={BLOG_ARTICLES}
-        onSelectSession={(s) => setSelectedSessionForDetails(s)}
-        onSelectTrainer={(id) => handleFilterScheduleByTrainer(id)}
-        onSelectArticle={() => {
-          setActiveTab("blog");
-        }}
+        onSelectFilm={handleOpenFilmDetails}
       />
-
     </div>
   );
 }
